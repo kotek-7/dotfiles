@@ -6,9 +6,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/browser-use/browser-use.git",
       "skillPath": "skills/browser-use/SKILL.md",
-      "skillFolderHash": "09dfc3fe42cf475e60dd749b36dc5c365eeef4fa",
+      "skillFolderHash": "b770dd69eada81958fe5d6671739908533de02ed",
       "installedAt": "2026-05-07T04:42:53.260Z",
-      "updatedAt": "2026-11-11T04:58:06.723Z"
+      "updatedAt": "2026-11-27T23:40:18.034Z",
+      "commit": "456ff150afb8fd09fc32db1a0d4d64bd85c505cd"
     },
     "find-skills": {
       "source": "vercel-labs/skills",
@@ -43,37 +44,41 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
       "skillPath": "SKILL.md",
-      "skillFolderHash": "b48c832f0f809c1b5658edbb838c2521b72f2413",
+      "skillFolderHash": "a32f24407364c74c812b43c15926d638bee1e072",
       "pluginName": "humanizer",
       "installedAt": "2026-10-12T12:52:38.922Z",
-      "updatedAt": "2026-11-11T04:58:06.844Z"
+      "updatedAt": "2026-11-27T23:40:18.114Z",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072"
     },
     "imozuru": {
       "source": "MaryCache/imozuru",
       "sourceType": "github",
       "sourceUrl": "https://github.com/MaryCache/imozuru.git",
       "skillPath": "skills/imozuru/SKILL.md",
-      "skillFolderHash": "9a21db7dd5337061b6d0258e244e771237cef989",
+      "skillFolderHash": "5742ae6e7619e64ea45bbf9b3a134f9d6fc224b3",
       "installedAt": "2026-10-19T12:05:40.623Z",
-      "updatedAt": "2026-11-09T06:47:20.091Z"
+      "updatedAt": "2026-11-27T23:40:18.242Z",
+      "commit": "d33a9d8b261293b6051ec74f135f6b726d58b1be"
     },
     "yomiyasu": {
       "source": "nanaism/yomiyasu",
       "sourceType": "github",
       "sourceUrl": "https://github.com/nanaism/yomiyasu.git",
       "skillPath": "skills/yomiyasu/SKILL.md",
-      "skillFolderHash": "2485218908a08e6a74a73ea9c9d0ad5404c2b713",
+      "skillFolderHash": "1ad18b0ff92f298e17e54d4890f69a6c04b0f347",
       "installedAt": "2026-11-09T06:48:37.312Z",
-      "updatedAt": "2026-11-11T17:20:40.668Z"
+      "updatedAt": "2026-11-27T23:40:18.408Z",
+      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"
     },
     "stack-diagram": {
       "source": "caru-ini/stack-diagram",
       "sourceType": "github",
       "sourceUrl": "https://github.com/caru-ini/stack-diagram.git",
       "skillPath": "skills/stack-diagram/SKILL.md",
-      "skillFolderHash": "573ed9a5d8bf50f22ce49ee724bbc78066e13383",
+      "skillFolderHash": "dea10d51f54a12e4484b684f5746cd936c39d2a7",
       "installedAt": "2026-11-10T07:53:45.474Z",
-      "updatedAt": "2026-11-10T07:53:45.474Z"
+      "updatedAt": "2026-11-27T23:40:18.481Z",
+      "commit": "1b375941783ff0b1503b91afa079cdf59a966523"
     },
     "critical-thinking": {
       "source": "coji/natural-japanese",

@@ -10,7 +10,7 @@ paper は慎重表現をぼかしとして削る規則がないので、外す�
 """
 
 from __future__ import annotations
-__version__ = "3.0.1"
+__version__ = "3.4.1"
 
 import os
 from pathlib import Path
@@ -154,7 +154,7 @@ LINT_FORMAT_VERSION = 2
 
 # 文書の種類ごとに外す規則（種類ごとに決めた組。formal と promo はあとから足した）。
 # その種類で普通な書き方を候補にしてしまう規則のうち、根拠のある組だけ。規則ID の順に並べる。検出はそのまま行い、
-# 件数と点数を数える前に候補から除く（種類を限って当てる規則を除けば、種類なしの候補からこの規則を除いたものと同じ）。
+# 件数と点数を数える前に候補から除く（種類を限って当てる規則と種類によって出さない規則を除けば、種類なしの候補からこの規則を除いたものと同じ）。
 # 公開の名前として読むだけにし、書き換えて使う使い方は約束しない。
 DOC_TYPE_SKIP_RULES = {
     "pr": ("excess_list",),
@@ -191,13 +191,25 @@ DOC_TYPE_SKIP_PATTERNS = {"mail": {"meta_filler": (
 # paper: 慎重表現そのものを削る規則はない。誇張の「過言ではない」や文末反復まで一括で外さない。
 # 種類を限って当てる規則（規則ID から、当てる種類のタプルへ）。種類を指定しないときと、ほかの種類では除く。
 DOC_TYPE_ONLY_RULES = {
-    "pause_comma": ("pr", "article", "incident", "proposal", "minutes", "manual", "slides", "essay", "formal", "mail", "paper"),
     # 2.2.0: 台詞の句点は script だけ、読み物の一人称と数字は essay だけ
     "dialogue_period": ("script",),
     "narrative_density": ("essay",),
     # 2.4.0: スライドの見出しと1行の箇条の読点は slides だけ
     "slide_comma": ("slides",),
 }
+# 3.3.0: 種類を指定しないときも当て、ここに並べた種類でだけ出さない規則（規則ID から、出さない種類のタプルへ）。
+# 種類を限って当てる規則と同じく、出さない種類では検出を行わず、外した候補にも数えない。
+# pause_comma は 3.2.3 まで種類を指定したときだけ当てていた（promo と script では出さないのは前から同じ）。
+DOC_TYPE_OFF_RULES = {
+    "pause_comma": ("promo", "script"),
+}
+
+
+def _rule_applies(rule: str, doc_type: str | None) -> bool:
+    """種類を限って当てる規則と、種類によって出さない規則の表から、doc_type でその規則を当てるか。"""
+    if rule in DOC_TYPE_ONLY_RULES and doc_type not in DOC_TYPE_ONLY_RULES[rule]:
+        return False
+    return doc_type not in DOC_TYPE_OFF_RULES.get(rule, ())
 
 
 # Emoji facts are pinned to Unicode 18.0, not broad Unicode block membership.
@@ -950,11 +962,14 @@ _DEVICE_LITERAL_PREFIXES = (
 )
 # 前が漢字か平仮名か文頭で、上の語でないときだけ拾う。カタカナと英数字の語のあと（レーザー装置、X線装置）は機器の名前として除く。
 # 機器の操作や状態の語が同じ文で後ろに続く単独の「装置」（「この装置は、毎朝自動で起動します」）も除く。
+# 3.2.0: すぐあとが「の中で動」「内で動」「に組み込」「を制御」「の制御」の「装置」（装置の中で動くソフトウェア）も、
+# 文字どおりの機器として除く
 _DEVICE_PATTERN = (r"(?:(?<![ァ-ヴーA-Za-z0-9０-９Ａ-Ｚａ-ｚ線])|(?<=イデオロギー))"
                    + "".join("(?<!" + "|".join(group) + ")" for group in (
                        sorted(w for w in _DEVICE_LITERAL_PREFIXES if len(w) == 2),
                        sorted(w for w in _DEVICE_LITERAL_PREFIXES if len(w) == 3)))
-                   + r"装置(?![^。！？!?]{0,20}?(?:電源|起動|停止|配線|ケーブル|スイッチ|ボタン|ランプ|点検|修理|故障|稼働"
+                   + r"装置(?!の中で動|内で動|に組み込|を制御|の制御)"
+                     r"(?![^。！？!?]{0,20}?(?:電源|起動|停止|配線|ケーブル|スイッチ|ボタン|ランプ|点検|修理|故障|稼働"
                      r"|作動|設置|取扱|取り扱|保守|校正|電池|電圧|電流))")
 SLOP_WORD_PATTERNS = [
     # ナビゲート、デリゲートなど -gate で終わる外来語は、直前のカタカナで除く（レビューゲートなどは拾う）。
@@ -2981,7 +2996,9 @@ _PAUSE_COMPOUND = sorted(set([
     "までも", "へも", "ても",
 ]), key=len, reverse=True)
 # 拾わない助詞のかたまり（接続・逆接・譲歩）
-_PAUSE_SKIP_CHUNKS = {"でも", "ても", "とも", "としても", "によっては"}
+# 3.2.0: 定義の「〜とは、」（ブランチとは、〜の仕組みです）も拾わない。読点を残したほうが読みやすく、AI の文と人の文で
+# 出る数の差も小さい（「ことは、」「あとは、」「ひとは、」は「は」のかたまりなので今までどおり）
+_PAUSE_SKIP_CHUNKS = {"でも", "ても", "とも", "としても", "によっては", "とは"}
 
 # 文頭の接続・前置き・手紙の定型。句全体がこれに当たれば拾わない。
 _PAUSE_CONNECTIVE = {
@@ -2989,6 +3006,10 @@ _PAUSE_CONNECTIVE = {
     "ただ", "もっとも", "それとも", "そもそも", "つきましては", "少なくとも", "そのためには",
     "今でも", "なかでも", "中でも", "それには", "まずは", "最後には", "さらには", "ひいては", "ついては",
     "このたびは", "この度は", "平素は", "日頃は", "日ごろは", "先日は", "昨日は", "本日は", "今回も",
+    # 3.2.0: 副詞の「実は」「要は」は主題ではない（句全体がこの語のときだけ。「事実は、」「概要は、」は今までどおり拾う）
+    "実は", "要は",
+    # 3.3.0: は・が・も で終わる接続の語、副詞、挨拶
+    "ところが", "あるいは", "または", "もしくは", "というのも", "じつは", "ときには", "時には", "こんにちは", "こんばんは",
 }
 _PAUSE_CONNECTIVE_END = _lazy_compile(r"的には$|的にも$")
 # ほかの規則（meta_intro、meta_filler）がすでに拾う文頭の句。1つの読点に2つの候補を出さない。
@@ -3000,6 +3021,11 @@ _PAUSE_GA_CONJ_END = _lazy_compile(
     r"う|く|ぐ|す|つ|ぬ|ぶ|む|よう|たい|らしい|ん|ある|いる|した|する|れる|せる|ている|ていた|ておく|けれど)$")
 _PAUSE_GA_NOUN_HIRA = _lazy_compile(r"(?:さん|さま|様|くん|ちゃん|こと|もの|とき|ところ|ほう|ため|の|さ|たち|ら|など|だけ|まで|ばかり|"
                           r"くらい|ぐらい|ほど|こそ|もと|うち|あと|まえ|わけ|はず|よう|みんな|それ|これ|あれ|どれ|ここ|そこ|どこ|誰|僕|私)$")
+# 3.2.0: 動詞の中の「が」（つながる、つながり、ながら、したがって）。読点のあとの句で、直前が平仮名で（_PAUSE_GA_NOUN_HIRA の
+# 語の終わりを除く）、すぐあとが「ら」「り」「る」「れ」「ろ」「っ」の「が」は、別の主語の「が」に数えない。
+# 直前が漢字の「が」（広がる、上がる）は見分けない
+_PAUSE_GA_KANA_BEFORE = _lazy_compile(r"[ぁ-ん]$")
+_PAUSE_GA_VERB_AFTER = _lazy_compile(r"[らりるれろっ]")
 _PAUSE_NOUNISH_END = _lazy_compile(r"[" + _PAUSE_KANJI + r"ァ-ヴーｦ-ﾟA-Za-z0-9０-９Ａ-Ｚａ-ｚ」』）)\]>%％]$")
 
 _PAUSE_VERB_ATTR = (r"(?:[るたうくすつぬむぶぐ]|ない|ている|ていた|された|される|できる|した|する|った|んだ|いた|えた|れた|せた|"
@@ -3024,8 +3050,6 @@ _PAUSE_NOMINAL_END = _lazy_compile(r"(?:こと|もの)$|" + _PAUSE_VERB_ATTR + r
 # 手紙の時候の挨拶「皆様には、ますます〜」（お客様は除く）
 _PAUSE_LETTER_ADDRESS = _lazy_compile(r"(?<!客)(?:様|さま|各位)$")
 _PAUSE_LETTER_GREETING = _lazy_compile(r"(?:ますます|益々|いよいよ|一層)")
-# 並べの項目の前の句（名詞で終わる）。今回、現在のような副詞の名詞は1つだけでは並べにしない
-_PAUSE_ADVERBIAL_NOUN = _lazy_compile(r"(?:結果|ため|上|うえ|際|場合|とき|ところ|一方|今回|現在|今後|以前|当日|通常|実際|最初|最後|当初|従来)$")
 _PAUSE_ITEM_START = _lazy_compile(r"^\s*(?:[-*+•]|\d+[.)．])\s")
 _PAUSE_LABEL_LINE = _lazy_compile(r"^[^、，,]{0,12}$(?<![ぁ-ん。！？!?」』）)])")
 # 「て」「で」で終わっても動詞のて形でない語（助詞の「について」「として」、つなぎの「そして」、副詞の「すべて」「改めて」）。
@@ -3066,9 +3090,16 @@ _PAUSE_OBJECT_COMMA = _lazy_compile(r"(?=を[、，,])")
 _PAUSE_OBJECT_NOUN = _lazy_compile(r"(?:この|その|あの|どの)?[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9０-９Ａ-Ｚａ-ｚ・]+"
                                    r"(?:の[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9０-９Ａ-Ｚａ-ｚ]+)?")
 
-_PAUSE_MAX_LEN = 15
+# 3.3.0: 拾う句の長さを15字から20字にした
+_PAUSE_MAX_LEN = 20
 _PAUSE_LIST_ITEM_MAX = 18
 _PAUSE_SHORT_CLAUSE = 10
+# 3.3.0: 句の中に節がある主題（_PAUSE_CLAUSE_IN）を外すのは、句が14字を超えるときだけ（問いの節の「か」は10字のまま）
+_PAUSE_CLAUSE_TOPIC = 14
+# 3.3.0: 条件や場面の枠（_PAUSE_FRAME）を外すのは、句が7字を超えるときだけ（そのときは、この利点を得るには、は拾う）
+_PAUSE_SHORT_FRAME = 7
+# 3.3.0: 主題と主語の読点を残すのは、読点のあと12字の中に別の主語か主題があるときだけ（3.2.3 までは60字）
+_PAUSE_NEAR_SUBJECT = 12
 
 
 def _pause_comma_chunk(t: str, i: int) -> tuple[str, int]:
@@ -3085,7 +3116,9 @@ def _pause_comma_chunk(t: str, i: int) -> tuple[str, int]:
             return comp, st
     return t[i], i
 
-def _pause_comma_next_subject(after: str) -> bool:
+def _pause_comma_next_subject(after: str, window: int = 60) -> bool:
+    """読点のあとの after に、別の主語「Xが」か主題「Xは」があるか。助詞が after の初めの window 字にあるときだけ数える。
+    3.3.0: 主題と主語の読点（_pause_comma_hits）は _PAUSE_NEAR_SUBJECT 字に狭めた。目的語の読点は60字のまま。"""
     parts = re.split(r"(、|。)", after)
     text = ""
     for k in range(0, len(parts), 2):
@@ -3097,7 +3130,7 @@ def _pause_comma_next_subject(after: str) -> bool:
         if not is_list_item:
             break
         text += "、"
-    for m in re.finditer(r"(が|は)", text[:60]):
+    for m in re.finditer(r"(が|は)", text[:window]):
         before = text[:m.start()]
         if not before or before[-1] in "、":
             continue
@@ -3106,6 +3139,9 @@ def _pause_comma_next_subject(after: str) -> bool:
                 continue
             if _PAUSE_FIXED_SUBJ.search(before) and re.match(r"(?:あ|な|でき|大き|高)", text[m.end():]):
                 continue
+            if (_PAUSE_GA_KANA_BEFORE.search(before) and not _PAUSE_GA_NOUN_HIRA.search(before)
+                    and _PAUSE_GA_VERB_AFTER.match(text, m.end())):
+                continue    # 3.2.0: 動詞の中の「が」（つながります、切り替わりながら）
         # 「〜ことが」「〜するのが」は名詞化した主語なので、助詞の「と」「の」と分ける。
         nominal = _PAUSE_NOMINAL_END.search(before)
         if m.group(1) == "は" and not nominal:
@@ -3161,7 +3197,6 @@ def _pause_comma_context(text: str) -> tuple[list[int], list[int], list[int], li
 _PAUSE_PARTICLE_COMMA = _lazy_compile(r"(?=(は|が|も)、)")
 # 「Aも、Bも〜」のあとの「も」（「最も」「もの」は除く）
 _PAUSE_LATER_MO = _lazy_compile(r"(?<!最)[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9）」』]も(?!の)")
-_PAUSE_LIST_AND = _lazy_compile(r"[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9さみ](?:と|や)[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9]")
 
 
 def _pause_comma_phrase_end(t: str, k: int, depth: list[int]) -> int:
@@ -3178,17 +3213,6 @@ def _pause_comma_prev_segment(t: str, j: int, starts: list[int]) -> tuple[str | 
         return None, 0
     k = starts[j - 2]
     return t[k:j - 1].lstrip(_PAUSE_LEAD_SYMBOLS), k
-
-
-def _pause_comma_list_before(t: str, j: int, starts: list[int]) -> bool:
-    """句が、並んだ名詞の最後の項目か（「A、B、Cは、」「AやB、Cは、」）。"""
-    prev, k = _pause_comma_prev_segment(t, j, starts)
-    if not prev or not _PAUSE_NOUNISH_END.search(prev) or _PAUSE_ADVERBIAL_NOUN.search(prev):
-        return False
-    if _PAUSE_LIST_AND.search(prev):
-        return True
-    prev2, _ = _pause_comma_prev_segment(t, k, starts)
-    return bool(prev2 and _PAUSE_NOUNISH_END.search(prev2) and not _PAUSE_ADVERBIAL_NOUN.search(prev2))
 
 
 def _pause_comma_hits(plain_text: str) -> list[tuple[int, str, str]]:
@@ -3247,7 +3271,7 @@ def _pause_comma_hits(plain_text: str) -> list[tuple[int, str, str]]:
             continue
         if chunk == "には" and _PAUSE_LETTER_ADDRESS.search(phrase) and _PAUSE_LETTER_GREETING.match(t, i + 2):
             continue
-        # j: 引用を含む主語。k: 空白を除いて15字を超える句。
+        # j: 引用を含む主語。k: 空白を除いて20字を超える句。
         if re.search(r"[」』”）)]と", phrase):
             continue
         if any(re.search(r"[、。！？!?]", inner) or len(inner) > 12
@@ -3256,35 +3280,33 @@ def _pause_comma_hits(plain_text: str) -> list[tuple[int, str, str]]:
         plen = len(re.sub(r"\s", "", phrase))
         if plen > _PAUSE_MAX_LEN:
             continue
-        # l: 分裂文。m: 条件・場面。n: 問いの節。
+        # l: 分裂文。m: 7字を超える条件・場面。n: 問いの節。
         if chunk in ("は", "が") and _PAUSE_CLEFT.search(phrase):
             continue
-        if chunk in _PAUSE_FRAME_CHUNKS and _PAUSE_FRAME.search(phrase):
+        if chunk in _PAUSE_FRAME_CHUNKS and _PAUSE_FRAME.search(phrase) and plen > _PAUSE_SHORT_FRAME:
             continue
         if phrase.endswith("か") and plen > _PAUSE_SHORT_CLAUSE:
             continue
-        # o: 句の中の主語。p: 送り仮名の名詞を伏せて節を調べる。
+        # o: 句の中の主語。p: 送り仮名の名詞を伏せて節を調べる（14字を超える句だけ）。
         if len(phrase) > 1 and re.search(r"[^、]が(?!、)|[^でにとて]は(?!、)", phrase[:-1]):
             continue
         masked = _PAUSE_OKURI_NOUN.sub(lambda m: "名" * len(m.group(0)), phrase)
-        if plen > _PAUSE_SHORT_CLAUSE and _PAUSE_CLAUSE_IN.search(masked):
+        if plen > _PAUSE_CLAUSE_TOPIC and _PAUSE_CLAUSE_IN.search(masked):
             continue
-        # q: あとの主語。先頭60字と、その直後の定型を判定できれば足りる。
+        # q: あとの主語と主題（読点のあと12字の中）。並べの項目を読み飛ばすので、先頭60字と、その直後の定型を判定できれば足りる。
         # 並んだ語句の1項目（18字まで）の終わりを見分ける余裕も含め84字に限り、長い接尾辞をコピーしない。
         # かっこの中（引用や題名）の助詞と読点は、あとの主語や並べに数えない。
         if unquoted is None:
             unquoted = "".join("〇" if d else ch for ch, d in zip(t, depth))
         after = unquoted[i + 2:min(send + 1, i + 2 + 84)]
-        if _pause_comma_next_subject(after) or _PAUSE_TE_ATTR_OBJECT.match(after):
+        if _pause_comma_next_subject(after, _PAUSE_NEAR_SUBJECT) or _PAUSE_TE_ATTR_OBJECT.match(after):
             continue
-        # r: 同じ文で並んだ句、句の中で並んだ語、直前の「と、」「や、」。
+        # r: 同じ文で並んだ句、句の中で並んだ語、直前の「と、」「や、」。3.3.0 から、並んだ名詞の最後の項目（A、B、Cは、）は拾う。
         if counts[sentence_ids[i]].get(chunk, 0) > 1:
             continue
         if re.search(r"[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9さみ](と|や)[" + _PAUSE_KANJI + r"ァ-ヴーA-Za-z0-9]", phrase):
             continue
         if j >= 2 and t[j - 2] in "とや" and t[j - 1] == "、":
-            continue
-        if _pause_comma_list_before(t, j, starts):
             continue
         if chunk.endswith("も") and _PAUSE_LATER_MO.search(t[i + 2:_pause_comma_phrase_end(t, i + 2, depth)]):
             continue
@@ -3329,10 +3351,50 @@ def _pause_comma_object_hits(plain_text: str) -> list[tuple[int, str, str]]:
     return hits
 
 
-def _pause_comma_line_hits(analysis: dict, objects: bool = False) -> dict[int, list[tuple[int, str, str]]]:
+# 3.2.0: 文頭の場面の枠（この記事では、この画面には、）のあとで文が長いとき、pause_comma の message の最後に足す1文。
+# 指摘はそのまま出し（件数、行、severity、snippet は変えない）、残してよい場合だけを書き添える。当てるのは、拾った読点の
+# どれかが文頭の句に続く「では、」「には、」で、その読点のあと、次の読点か文末までが空白を除いて20字以上ある行
+_PAUSE_FRAME_NOTE = "文頭の場面の枠（「この記事では、」など）のあとの句が長く、読点を外すと区切りが見えにくくなるなら残してかまいません。"
+# 3.3.0: pause_comma の message の、当たった言い方のあとに続く文
+_PAUSE_MESSAGE = ("間を作るだけの読点はAIの文章らしく見えます。次のときは読点を残してください。"
+                  "読点のすぐあとに別の主語や主題が来るとき、長い条件や場面の枠を区切るとき、語を並べているとき、"
+                  "外すと語がつながったり掛かり先が変わったりするときです。"
+                  "小説や随筆で書き手が間として置いた読点も残してかまいません。"
+                  "それ以外は読点だけを外し、語順と述語は変えないでください。")
+_PAUSE_FRAME_NOTE_CHUNKS = ("では", "には")
+_PAUSE_FRAME_NOTE_MIN = 20
+
+
+def _pause_comma_frame_notes(plain_text: str, hits: Sequence[tuple[int, str, str]]) -> set[int]:
+    """3.2.0: hits（_pause_comma_hits と同じ形）のうち、_PAUSE_FRAME_NOTE を足す読点の助詞の位置。
+    文頭は _pause_comma_hits と同じく、文の頭から句の頭までに箇条書きの記号と開きかっこのほかの字がないこと。
+    読点のあとの字数は、かっこの外の次の読点か文末までを、空白を除いて数える。"""
+    if not any(chunk in _PAUSE_FRAME_NOTE_CHUNKS for _, chunk, _ in hits):
+        return set()
+    t = plain_text
+    depth, starts, sentence_ids, spans, nonlead = _pause_comma_context(t)
+    found = set()
+    for i, chunk, _ in hits:
+        if chunk not in _PAUSE_FRAME_NOTE_CHUNKS or i + 1 >= len(t):
+            continue
+        sstart, send = spans[sentence_ids[i]]
+        if nonlead[starts[i + 1 - len(chunk)]] != nonlead[sstart]:
+            continue    # 文頭の句ではない（なお、この記事では、）
+        end = i + 2
+        while end < send and not (depth[end] == 0 and t[end] in "、，,"):
+            end += 1
+        if len(re.sub(r"\s", "", t[i + 2:end])) >= _PAUSE_FRAME_NOTE_MIN:
+            found.add(i)
+    return found
+
+
+def _pause_comma_line_hits(analysis: dict, objects: bool = False,
+                           notes: set[tuple[int, int]] | None = None) -> dict[int, list[tuple[int, str, str]]]:
     """段落と箇条書きの1項目ごとに、見える行をつないで当てる（行をまたぐ文と引用を1つに読む）。
     行番号から、その行の見える文字での (助詞の位置, かたまり, 句) の並びへの表を返す。
-    objects が真なら、短い目的語の「を、」（_pause_comma_object_hits）も位置の順に混ぜる（2.5.0）。"""
+    objects が真なら、短い目的語の「を、」（_pause_comma_object_hits）も位置の順に混ぜる（2.5.0）。
+    notes を渡すと、message に _PAUSE_FRAME_NOTE を足す読点の (行番号, その行の見える文字での位置) を入れる（3.2.0。
+    つないだ段落の文字で、文頭と読点のあとの字数を見る）。"""
     out = {}
 
     def flush(unit: list[tuple[int, str]], kind: str) -> None:
@@ -3352,11 +3414,14 @@ def _pause_comma_line_hits(analysis: dict, objects: bool = False) -> dict[int, l
         hits = _pause_comma_hits(joined)
         if objects:
             hits = sorted(hits + _pause_comma_object_hits(joined))
+        framed = _pause_comma_frame_notes(joined, hits) if notes is not None else set()
         for i, chunk, phrase in hits:
             if i > tail:
                 continue
             k = bisect_right(offsets, i) - 1
             out[unit[k][0]].append((i - offsets[k], chunk, phrase))
+            if notes is not None and i in framed:
+                notes.add((unit[k][0], i - offsets[k]))
         del unit[:]
 
     for block in analysis["blocks"]:
@@ -3973,7 +4038,7 @@ _V220_TRIGGER_LITERALS = tuple((
     # 2.5.0 の型3の句（ここで効くのが は型1の動詞の頭で拾う）
     "レベルの テーブルにあ テーブルの上に "
     # 型4（2.4.0）の漢字1字の名詞と、3.0.0 で足した字
-    "版 印 頭 枝 題 罫 "
+    "版 印 頭 枝 題 罫 段 門 "
     # 型5（3.0.0）の2字以上の名詞（上罫、下罫などは、型4の罫の形が前の漢字で外すので、型5で拾う）
     "背景 基準線 時間窓 上罫 下罫 左罫 右罫 偽緑 根因 生成器 検査器 飛行中 見張り 台本 "
 ).split())
@@ -4479,8 +4544,36 @@ _CALQUE_STYLE_CONTEXT_PATTERN = r"(?<![A-Za-z])(?:CSS|border|px|HTML)(?![A-Za-z]
 _CALQUE_STYLE_CONTEXT = _lazy_compile(_CALQUE_STYLE_CONTEXT_PATTERN)
 
 
+# 段: 処理の流れの stage に当てた段。第2段、各段、次の段、英語の語に付く段（refine 段）、「抽出の段で」の形で、
+#     同じ文に処理の流れの語（_CALQUE_STAGE_CONTEXT）があるとき。前後に漢字のある段（段落、段階、手段、値段、段位、段数、階段、
+#     前段、後段、次段）、数の後の段（2 段の LSTM、棚の2段目）、「この段」「その段」（その段はご容赦ください）は外す。
+#     名前の段（段A、段1。段のあとに大文字か数字）は、処理の流れの語がなくても当てる（人の文になく、AI が書く stage の
+#     大半がこの形）。どの形も、同じ文に段位の語（_CALQUE_STAGE_RANK。囲碁、将棋、昇段、柔道 など）があれば当てない。
+# 門: CI やレビューの gate に当てた門。「レビューの門」「CI の門」の形で、同じ文に検査の語（_CALQUE_GATE_CONTEXT）があるとき。
+#     前後に漢字のある門（正門、校門、関門、門番）と、建物の門（お寺の門をくぐる）は、検査の語が無いので当たらない。
+#     英語の語のあとの門は2字以上の英字を含む語だけに当てる（東京ドームのA門 は外す）。
+# 文脈の語は 枝 と同じく、人の文の別の語に入る形を外す（マージン、コミットメント、学習塾）。
+_CALQUE_STAGE = _lazy_compile(
+    r"第\s?[0-9０-９]+\s?段(?![一-龥々〆ヵヶ])"
+    r"|(?<![一-龥々〆ヵヶ])各段(?![一-龥々〆ヵヶ])"
+    r"|(?<![一-龥々〆ヵヶァ-ヴー0-9０-９A-Za-z])段(?=[A-ZＡ-Ｚ0-9０-９])"
+    r"|(?<![A-Za-z0-9_-])[A-Za-z][A-Za-z0-9_-]+ ?段(?![一-龥々〆ヵヶ])"
+    r"|(?:次|前|後|最初|最後)の段(?=[でにをはがのへも、。])"
+    r"|(?<![こそあ])の段(?=[でにをはがへも、。])")
+_CALQUE_STAGE_CONTEXT = _lazy_compile(
+    r"(?<![A-Za-z])(?:CI|pipeline|stage|job|build|lint|LLM|GPU|CPU|ETL)(?![A-Za-z])"
+    r"|パイプライン|ジョブ|ビルド|デプロイ|ワークフロー|前処理|後処理|推論|学習(?!塾)|抽出|検査|レビュー|スクリプト|エージェント")
+_CALQUE_STAGE_LABEL = _lazy_compile(
+    r"(?<![一-龥々〆ヵヶァ-ヴー0-9０-９A-Za-zＡ-Ｚａ-ｚ])段(?:[A-ZＡ-Ｚ]|[0-9０-９]+)(?![A-Za-zＡ-Ｚａ-ｚ])")
+_CALQUE_STAGE_RANK = _lazy_compile(
+    r"碁|棋|段位|昇段|初段|有段|段級|級|柔道|剣道|空手|合気道|弓道|居合|薙刀|なぎなた|書道|茶道|華道|珠算|そろばん|師範|黒帯")
+_CALQUE_GATE = _lazy_compile(r"(?:の|(?<![A-Za-z0-9_-])[A-Za-z][0-9_-]*[A-Za-z][A-Za-z0-9_-]*\s?)門(?![一-龥々〆ヵヶ])")
+_CALQUE_GATE_CONTEXT = _lazy_compile(
+    r"(?<![A-Za-z])(?:CI|PR|lint|hook|review|merge)(?![A-Za-z])|レビュー|検査|フック|マージ(?!ン)|コミット(?!メント)|テスト")
+
+
 def _calque_type4(sentence: str, words: list[str], skip_version: bool = False) -> bool:
-    """型4（英語の短い術語に当てた漢字1字の名詞）。当たった字（版、印、頭、枝、題、罫）を words に足す。"""
+    """型4（英語の短い術語に当てた漢字1字の名詞）。当たった字（版、印、頭、枝、題、罫、段、門）を words に足す。"""
     found = False
     if not skip_version and "版" in sentence and not _CALQUE_VERSION_PUB.search(sentence) \
             and any(pattern.search(sentence) for pattern in _CALQUE_VERSION):
@@ -4500,6 +4593,14 @@ def _calque_type4(sentence: str, words: list[str], skip_version: bool = False) -
         found = True
     if "罫" in sentence and _CALQUE_RULE.search(sentence) and _CALQUE_STYLE_CONTEXT.search(sentence):
         words.append("罫")
+        found = True
+    if "段" in sentence and not _CALQUE_STAGE_RANK.search(sentence) \
+            and (_CALQUE_STAGE_LABEL.search(sentence)
+                 or (_CALQUE_STAGE.search(sentence) and _CALQUE_STAGE_CONTEXT.search(sentence))):
+        words.append("段")
+        found = True
+    if "門" in sentence and _CALQUE_GATE.search(sentence) and _CALQUE_GATE_CONTEXT.search(sentence):
+        words.append("門")
         found = True
     return found
 
@@ -4762,6 +4863,19 @@ _SLIDE_BULLET = _lazy_compile(r"^[ \t　]*(?:[-*+]|\d+[.)])[ \t]|^[ \t　]*(?:[�
 _SLIDE_MARKER_ZONE = _lazy_compile(r"^[ \t　]*(?:(?:[-*+>]|\d+[.)])[ \t]+)*")
 _SLIDE_MESSAGE = ("スライドの見出しや1行の箇条で、間を作るだけの読点（当たった言い方: {}）の候補です。逆接、条件、理由、名詞の並びの読点と、"
                   "外すと読み違える読点は残し、ほかは外すか確かめてください。")
+# 3.4.0: 「#」で始まる見出し（文書の題を除く）は、読点を形を問わず全部候補に出す（slides だけ。1行の箇条は 2.4.0 からの型のまま）。
+# 見ないのは、_v240_slide_texts が「＿」に伏せる所（カギ括弧や引用符の中、コード、リンクの文字と URL、英数字の識別子）と、
+# 数字の区切りの全角の「，」（１２，０００）。半角の「,」は読点に数えない（1,000 も見ない）。全角の「，」は読点に数える。
+# 文書の題は、原稿の最初の見出し（引用の行の見出しを除く。下線の見出しも見出しに数える）が「# 」の見出しで、「# 」の見出しが
+# それ1つだけのときの、その見出し（Marp のように「# 」の見出しが2つ以上あれば、どれも各ページの見出しとして見る）。
+# 題と、「#」で始まらない見出しの行（下線で見出しになった行。analyze_markdown では箇条のすぐ下の --- でも見出しになる）は
+# 2.4.0 からの型で見る。60字を超える見出しも見る。1行に1件で、当たった言い方を並べる。当たった言い方が伏せた所の中の読点を
+# 含むときは、伏せた所のあとから切り出して頭に「…」を付ける（引用の中の読点まで外す候補と読み違えないように）
+_SLIDE_ATX = _lazy_compile(r"^ {0,3}(#{1,6})(?:[ \t]+|$)")
+_SLIDE_HEADING_COMMA = _lazy_compile(r"、|(?<![0-9０-９])，|，(?![0-9０-９]{3}(?![0-9０-９]))")
+_SLIDE_HEADING_MESSAGE = ("スライドの見出しの読点（当たった言い方: {}）の候補です。カギ括弧や引用符の中と数字の区切りを除き、"
+                          "見出しには読点を残しません。並べた語は「・」でつなぎ、条件や逆接、理由を表す語は残して読点だけを外すか、"
+                          "語順を変えて短くしてください。依頼で見出しの形が決まっているときと文書の題は直しません。")
 
 
 def _v240_slide_single_lines(analysis: dict) -> list[int]:
@@ -4836,10 +4950,44 @@ def _v240_slide_hit_text(raw: str, positions: list[int], begin: int, end: int) -
     return text
 
 
+def _v340_slide_title(rows: list[dict]) -> int | None:
+    """3.4.0: 文書の題の行の番号か None。原稿の最初の見出し（引用の行の見出しを除く。下線の見出しも数える）が「# 」の見出しで、
+    「# 」の見出しがそれ1つだけのとき、その行を題とする（Marp のように「# 」の見出しが2つ以上あれば題はない）。"""
+    first = None
+    level1 = []
+    for row in rows:
+        if row["kind"] != "heading" or row["quote_depth"]:
+            continue
+        if first is None:
+            first = row["line"]
+        atx = _SLIDE_ATX.match(row["content"])
+        if atx and len(atx.group(1)) == 1:
+            level1.append(row["line"])
+    return first if first is not None and level1 == [first] else None
+
+
+def _v340_heading_hit(raw: str, scan: str, positions: list[int], begin: int, end: int) -> str:
+    """3.4.0: 見出しの読点の当たった言い方（begin から読点のあとの end まで）。間に伏せた所（カギ括弧や引用符、コード、
+    リンクの文字）の中の読点があれば、その伏せた所のあとから切り出し、頭に「…」を付ける。"""
+    if len(positions) != len(scan):
+        return scan[begin:end]
+    hidden = [index for index in range(begin, end - 1) if scan[index] == "＿" and raw[positions[index]] in "、，"]
+    if hidden:
+        begin = hidden[-1] + 1
+        while begin < end - 1 and scan[begin] == "＿":
+            begin += 1
+    hit = _v240_slide_hit_text(raw, positions, begin, end)
+    if hidden and not hit.startswith("…"):
+        hit = "…" + hit
+    return hit
+
+
 def _v240_slide_comma_findings(analysis: dict, findings: list[dict], doc_type: str | None) -> list[dict]:
     """slide_comma の候補（slides のときだけ数える。ほかの種類では作らない）。同じ行に pause_comma があれば、主題と主語の読点は重ねない。
     2.5.0: pause_comma が拾った短い目的語の「を、」は、目的語の読点として重ねない（同じ行のほかの目的語の読点は出す）。
-    pause_comma が「を、」だけを拾った行では、主題と主語の読点も出す（重ねる読点がないので）。"""
+    pause_comma が「を、」だけを拾った行では、主題と主語の読点も出す（重ねる読点がないので）。
+    3.4.0: 「#」で始まる見出し（文書の題を除く）は、型を問わず読点を全部候補に出す（_SLIDE_HEADING_COMMA、
+    message は _SLIDE_HEADING_MESSAGE）。題と、「#」で始まらない見出しの行は今までの型で見る。"""
     if doc_type != "slides":
         return []
     pause_lines = set(finding["line"] for finding in findings if finding["rule"] == "pause_comma" and finding.get("_heads", True))
@@ -4847,14 +4995,35 @@ def _v240_slide_comma_findings(analysis: dict, findings: list[dict], doc_type: s
                         if finding["rule"] == "pause_comma")
     rows = analysis["lines"]
     out = []
+    title = _v340_slide_title(rows)
     for line_no in _v240_slide_single_lines(analysis):
         row = rows[line_no - 1]
-        if "、" not in row["raw"]:
+        heading = row["kind"] == "heading" and line_no != title and bool(_SLIDE_ATX.match(row["content"]))
+        if "、" not in row["raw"] and not (heading and "，" in row["raw"]):
             continue
         visible, scan, positions = _v240_slide_texts(analysis, line_no)
         marker = _SLIDE_LEAD.match(scan)
         assert marker is not None
         lead = marker.end()
+        if heading:
+            hits = []
+            previous = -1    # 3.4.1: すぐ前の、読点に数えた「、」か「，」の位置（数字の区切りの「，」は数えない）
+            for match in _SLIDE_HEADING_COMMA.finditer(scan):
+                end = match.end()
+                floor = lead if match.start() >= lead else 0
+                mark_at = max(scan.rfind(mark, floor, end - 1) for mark in "、。！？!?：:")
+                if previous >= floor:
+                    mark_at = max(mark_at, previous)
+                previous = match.start()
+                begin = max(floor, mark_at + 1)
+                while begin < end and scan[begin] in " 　#":
+                    begin += 1
+                hits.append("「" + _v340_heading_hit(row["raw"], scan, positions, begin, end) + "」")
+            if hits:
+                out.append({"rule": "slide_comma", "line": line_no, "severity": "info",
+                            "message": _SLIDE_HEADING_MESSAGE.format("".join(dict.fromkeys(hits))),
+                            "snippet": row["raw"].strip()})
+            continue
         body = scan[lead:].rstrip()
         if not body or len(body) > _SLIDE_LINE_MAX:
             continue
@@ -4931,11 +5100,20 @@ def _v230_renyo_findings(analysis: dict) -> list[dict]:
 # - なんよ: 地の文の文末の「なんよ」「なんよね」。台詞の script と読み物の essay では外す
 # - て形の体言止め: 段落の文で「〜して、〜を＋漢語の名詞。」で終わる形（見直して、速度を改善。）。見出し、箇条書き、表は見ない。
 #   slides、minutes、promo、script では外す。「について、」「に応じて、」「にて、」「のせいで、」のような、動詞でない「て」「で」は数えない
+# - 多岐にわたる（3.2.0）: 「多岐にわたる」「多岐に渡り」「多岐にわたって」。何が多いのかを確かめる候補
+# - が求められている（3.2.0）: 「が求められている」「が求められています」「が求められており」など。誰が何を求めているのかを
+#   確かめる候補。「を求められている」「が求められる」は当てない
+#   この2つは段落の文だけに当て（見出し、箇条書き、表は見ない）、script と essay では外す
 # 見るのは新しい語の規則と同じ見える文字（カギ括弧と引用符の中、英数字の識別子を伏せた字）。引用（> の行）、コード、frontmatter、
 # HTML は見ない。1行に1件で、当たった言い方を _words に並べる。
 _V250_RULES = ("ai_phrase",)
 _AI_PHRASE_MESSAGE = "AIの文章によく出る言い回し（当たった言い方: {}）" + _V220_MESSAGE_TAIL
 _AI_PHRASE_HEAD = _lazy_compile(r"見立て|潜|招く|欠かせない存在|挙動を|なんよ|を[一-龥々]{2,}[。．]")
+# 3.2.0 で足した2つの形の手掛かり。この手掛かりだけが当たった行では、3.2.0 の2つの形だけを調べる（2.5.0 からの7つの形の
+# 当たり方は、同じ行に新しい語があるかで変えない。強調の記号を挟んだ「を**改善**。」は、2.5.0 の手掛かりに当たらない）
+_AI_PHRASE_HEAD_V320 = _lazy_compile(r"多岐に|求められて")
+# 3.2.0 で足した形。段落の文だけに当て、script と essay では外す
+_AI_PHRASE_PARAGRAPH_ONLY = ("多岐にわたる", "が求められている")
 # 判断した人と招く人や組織の語。語のあとに「たち」「ら」「ども」「陣」「側」が付いてもよい
 _AI_PERSON_WORDS = (r"人|者|員|士|医|さん|様|さま|氏|先生|医師|専門家|アナリスト|エコノミスト|記者|筆者|編集部|当社|弊社|同社|会社"
                     r"|政府|当局|警察|検察|日銀|銀行|気象台|省|庁|局|都|府|県|市|区|町|村|国|自治体|委員会|協会|機関|大学|研究所"
@@ -4957,11 +5135,15 @@ _AI_PHRASE_FORMS = (
     ("という挙動を排除", _lazy_compile(r"という挙動を(?:排除|防止|阻止)")),
     ("なんよ", _lazy_compile(r"なんよね?[。．！!？?]*$")),
     ("て形の体言止め", _lazy_compile(r"(?:[ぁ-ん]て|[んい]で|[一-龥々]て)[、，,][^。、，,]{1,20}?を[一-龥々]{2,}[。．]$")),
+    # 3.2.0
+    ("多岐にわたる", _lazy_compile(r"多岐に(?:わた|渡)(?:る|り|っ)")),
+    ("が求められている", _lazy_compile(r"が求められて(?:いる|います|いた|いました|おり)")),
 )
 
 
 def _v250_ai_phrase_findings(analysis: dict, doc_type: str | None) -> list[dict]:
-    """ai_phrase の候補。文書全体に一度だけ手掛かり（_AI_PHRASE_HEAD）を当て、当たった行を見える文字で調べる。"""
+    """ai_phrase の候補。文書全体に一度だけ手掛かり（_AI_PHRASE_HEAD と、3.2.0 の _AI_PHRASE_HEAD_V320）を当て、当たった行を
+    見える文字で調べる。_AI_PHRASE_HEAD_V320 だけが当たった行は、3.2.0 の2つの形だけを調べる。"""
     rows = analysis["lines"]
     if not rows:
         return []
@@ -4972,8 +5154,15 @@ def _v250_ai_phrase_findings(analysis: dict, doc_type: str | None) -> list[dict]
         if starts is None:
             starts = [row["start"] for row in rows]
         candidate_lines.add(bisect_right(starts, match.start()))
+    new_only = set()
+    for match in _AI_PHRASE_HEAD_V320.finditer(text):
+        if starts is None:
+            starts = [row["start"] for row in rows]
+        line_no = bisect_right(starts, match.start())
+        if line_no not in candidate_lines:
+            new_only.add(line_no)
     out = []
-    for line_no in sorted(candidate_lines):
+    for line_no in sorted(candidate_lines | new_only):
         row = rows[line_no - 1]
         if row["kind"] not in ("paragraph", "list", "heading", "table") or row["quote_depth"]:
             continue
@@ -4983,6 +5172,8 @@ def _v250_ai_phrase_findings(analysis: dict, doc_type: str | None) -> list[dict]
             if not sentence:
                 continue
             for name, pattern in _AI_PHRASE_FORMS:
+                if line_no in new_only and name not in _AI_PHRASE_PARAGRAPH_ONLY:
+                    continue
                 match = pattern.search(sentence)
                 if match is None or name in words:
                     continue
@@ -4995,6 +5186,8 @@ def _v250_ai_phrase_findings(analysis: dict, doc_type: str | None) -> list[dict]
                 if name == "て形の体言止め" and (doc_type in ("slides", "minutes", "promo", "script")
                                               or row["kind"] != "paragraph"
                                               or sentence[:match.start() + 2].endswith(_TE_NOT_VERB)):
+                    continue
+                if name in _AI_PHRASE_PARAGRAPH_ONLY and (doc_type in ("script", "essay") or row["kind"] != "paragraph"):
                     continue
                 words.append(name)
         if words:
@@ -5652,6 +5845,7 @@ def lint_text(text: str, *, doc_type: str | None = None, reader: str | None = No
 
     # 3. 語彙・構文パターン検査
     pause_lines = None
+    pause_notes: set[tuple[int, int]] = set()    # 3.2.0: message に _PAUSE_FRAME_NOTE を足す読点（_pause_comma_line_hits が入れる）
     for row in analysis["lines"]:
         line_no, line = row["line"], row["raw"]
         if row["kind"] in ("code", "frontmatter", "html_block", "reference_definition"):
@@ -5875,16 +6069,19 @@ def lint_text(text: str, *, doc_type: str | None = None, reader: str | None = No
                 "snippet": line.strip()
             })
 
-        # 表にない規則は当て、表にある規則は指定した種類が含まれるときだけ検出する。
-        if "pause_comma" not in DOC_TYPE_ONLY_RULES or doc_type in DOC_TYPE_ONLY_RULES["pause_comma"]:
+        # 種類を限って当てる規則と種類によって出さない規則の表を見て、当てる種類のときだけ検出する。
+        if _rule_applies("pause_comma", doc_type):
             if pause_lines is None:
-                pause_lines = _pause_comma_line_hits(analysis, objects=doc_type != "essay")
+                # 目的語の「を、」は essay のときだけ拾わない（3.3.0 から、種類なしでも article と同じく拾う）
+                pause_lines = _pause_comma_line_hits(analysis, objects=doc_type != "essay", notes=pause_notes)
             if line_no in pause_lines:
                 pause_hits = pause_lines[line_no]
+                frame_note = any((line_no, i) in pause_notes for i, _, _ in pause_hits)
             else:
                 pause_hits = _pause_comma_hits(plain_text)
                 if doc_type != "essay":
                     pause_hits = sorted(pause_hits + _pause_comma_object_hits(plain_text))
+                frame_note = bool(_pause_comma_frame_notes(plain_text, pause_hits))
             if pause_hits:
                 phrases = "".join("「{}{}、」".format(phrase, chunk) for _, chunk, phrase in pause_hits[:3])
                 if len(pause_hits) > 3:
@@ -5897,7 +6094,10 @@ def lint_text(text: str, *, doc_type: str | None = None, reader: str | None = No
                     "rule": "pause_comma",
                     "line": line_no,
                     "severity": "info",
-                    "message": f"{where}のすぐあとに読点があります（{phrases}）。間を作るだけの読点は、AIの文章らしく見えます。読点のあとに別の主語が来る、条件や場面の枠を示す、並べている、外すと語がつながったり掛かり先が変わったりする、のどれにも当たらなければ、読点だけを外してください（語順と述語は変えません）。小説や随筆で書き手が間として置いた読点は残してかまいません。",
+                    # 3.3.0: 文を短くし、残すときの条件を先に並べる。message が自分の読点の形に当たらないようにした
+                    "message": f"{where}のすぐあとに読点があります（{phrases}）。" + _PAUSE_MESSAGE
+                               # 3.2.0: 文頭の場面の枠のあとで文が長い行だけ（ほかの行の message は 3.1.0 と同じ）
+                               + (_PAUSE_FRAME_NOTE if frame_note else ""),
                     "snippet": line.strip(),
                     "_objects": objects,
                     "_heads": heads
@@ -5932,18 +6132,19 @@ def lint_text(text: str, *, doc_type: str | None = None, reader: str | None = No
     findings.extend(_project_term_findings(analysis, words))
 
     # 文書の種類で外す規則。検出が終わったあと、件数と点数を数える前に、前から順に
-    # 除いて規則ごとに数える。残った候補の順は変えない。種類を指定しないときは、種類を限って当てる規則だけを除く
+    # 除いて規則ごとに数える。残った候補の順は変えない。種類を指定しないときは、種類を限って当てる規則だけを除く。
+    # 種類によって出さない規則（DOC_TYPE_OFF_RULES）は、出さない種類のときに除き、外した候補には数えない
     skipped = dict((rule, 0) for rule in DOC_TYPE_SKIP_RULES[doc_type]) if doc_type is not None else {}
     partial = DOC_TYPE_SKIP_PATTERNS.get(doc_type, {})
     skipped.update((rule, 0) for rule in partial)
-    if skipped or DOC_TYPE_ONLY_RULES:
+    if skipped or DOC_TYPE_ONLY_RULES or DOC_TYPE_OFF_RULES:
         kept = []
         for finding in findings:
             rule = finding["rule"]
             if (rule in DOC_TYPE_SKIP_RULES.get(doc_type, ())
                     or finding["message"].startswith(partial.get(rule, ()))):
                 skipped[rule] += 1
-            elif rule not in DOC_TYPE_ONLY_RULES or doc_type in DOC_TYPE_ONLY_RULES[rule]:
+            elif _rule_applies(rule, doc_type):
                 kept.append(finding)
         findings = kept
     # 語の一覧の allow.txt の語で外す候補。件数と点数を数える前に除く
@@ -6075,7 +6276,7 @@ _EXIT_CODES = """終了コード:
 
 
 def _doc_type_table() -> str:
-    """ヘルプの終了コードの表の前に置く、種類ごとの規則の一覧（SKIP と ONLY の表から作る）。"""
+    """ヘルプの終了コードの表の前に置く、種類ごとの規則の一覧（SKIP、ONLY、OFF の表から作る）。"""
     lines = ["文書の種類ごとに外す規則（--doc-type）:"]
     for value, rules in DOC_TYPE_SKIP_RULES.items():
         lines.append("  {:<10}{}".format(value, "、".join(rules) if rules else "なし"))
@@ -6088,6 +6289,11 @@ def _doc_type_table() -> str:
         else:
             scope = "{} を除く{}種類".format("、".join(excluded), len(allowed)) if excluded else "全{}種類".format(len(allowed))
         lines.append("種類を指定したときだけ当てる規則: {}（{}。種類を指定しないときは出しません）".format(rule, scope))
+    for rule, off in DOC_TYPE_OFF_RULES.items():
+        # 3.3.0: 種類を指定しないときも当て、表に並べた種類でだけ出さない規則（pause_comma）
+        others = len([row for row in DOC_TYPES if row[0] not in off])
+        lines.append("種類によって出さない規則: {}（{} では出しません。種類を指定しないときとほかの{}種類では当てます）".format(
+            rule, "、".join(off), others))
     lines.append("外した候補は、見直し候補の件数と --strict、--fail-on の判定に入れません。")
     return "\n".join(lines)
 

@@ -116,4 +116,12 @@
     "panel.background": "#001618a0",
     "editor.active_line.background": "#001618a0",
   },
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/tmp/.mount_solidcNAgaOB/usr/bin/solidcraft-cli"
+    }
+  },
 }
