@@ -38,6 +38,8 @@ rust = "latest"
 "aqua:tmux/tmux-builds" = "latest"
 usage = "latest"
 uv = "latest"
+"npm:@agentclientprotocol/claude-agent-acp" = "latest"
+"npm:@agentclientprotocol/codex-acp" = "latest"
 
 [settings]
 experimental = true
