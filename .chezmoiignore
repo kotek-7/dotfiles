@@ -9,3 +9,13 @@
 # Python bytecode cache
 **/__pycache__
 **/__pycache__/**
+
+# Repository files
+README.md
+init.sh
+
+# Finder metadata and editor backups
+**/.DS_Store
+**/*.bak
+**/*.bak-*
+**/*~
