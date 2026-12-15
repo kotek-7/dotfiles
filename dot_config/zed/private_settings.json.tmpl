@@ -116,12 +116,11 @@
     "panel.background": "#001618a0",
     "editor.active_line.background": "#001618a0",
   },
-  "context_servers": {
-    "solidcraft": {
-      "args": [
-        "mcp"
-      ],
-      "command": "/tmp/.mount_solidcnipnNp/usr/bin/solidcraft-cli"
-    }
-  },
+{{- $path := joinPath .chezmoi.destDir ".config/zed/settings.json" }}
+{{- if stat $path }}
+{{- $settings := include $path | fromJsonc }}
+{{- if hasKey $settings "context_servers" }}
+  "context_servers": {{ $settings.context_servers | toPrettyJson | indent 2 | trim }},
+{{- end }}
+{{- end }}
 }

@@ -32,15 +32,3 @@ status_line_use_colors = true
 [tui.model_availability_nux]
 "gpt-5.3-codex-spark" = 4
 "gpt-5.5" = 4
-
-[mcp_servers.playwright]
-command = "pnpm"
-args = ["dlx", "@playwright/mcp@latest"]
-
-[mcp_servers.kicad]
-command = "node"
-args = ["/home/kotek/dev/KiCAD-MCP-Server/dist/index.js"]
-
-[mcp_servers.kicad.env]
-NODE_ENV = "production"
-PYTHONPATH = "/usr/lib/kicad/lib/python3/dist-packages"
