@@ -1,104 +1,4 @@
 {
-  "version": 3,
-  "skills": {
-    "browser-use": {
-      "source": "browser-use/browser-use",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/browser-use/browser-use.git",
-      "skillPath": "skills/browser-use/SKILL.md",
-      "skillFolderHash": "b770dd69eada81958fe5d6671739908533de02ed",
-      "installedAt": "2026-05-07T04:42:53.260Z",
-      "updatedAt": "2026-11-27T23:40:18.034Z",
-      "commit": "456ff150afb8fd09fc32db1a0d4d64bd85c505cd"
-    },
-    "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
-      "installedAt": "2026-05-07T04:42:59.385Z",
-      "updatedAt": "2026-11-09T06:47:11.796Z"
-    },
-    "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "skillPath": "skills/productivity/grilling/SKILL.md",
-      "skillFolderHash": "f551b6e0d219fdda0b6abf277f8f915b3127d1e9",
-      "pluginName": "mattpocock-skills",
-      "installedAt": "2026-08-31T16:04:52.733Z",
-      "updatedAt": "2026-11-09T06:47:11.851Z"
-    },
-    "design-taste-frontend": {
-      "source": "Leonxlnx/taste-skill",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
-      "skillPath": "skills/taste-skill/SKILL.md",
-      "skillFolderHash": "90f92ba7a3ce514cf85a2809583712dbd14106ea",
-      "installedAt": "2026-10-12T12:50:25.325Z",
-      "updatedAt": "2026-11-09T06:47:19.855Z"
-    },
-    "humanizer": {
-      "source": "blader/humanizer",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/blader/humanizer.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "a32f24407364c74c812b43c15926d638bee1e072",
-      "pluginName": "humanizer",
-      "installedAt": "2026-10-12T12:52:38.922Z",
-      "updatedAt": "2026-11-27T23:40:18.114Z",
-      "commit": "a32f24407364c74c812b43c15926d638bee1e072"
-    },
-    "imozuru": {
-      "source": "MaryCache/imozuru",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/MaryCache/imozuru.git",
-      "skillPath": "skills/imozuru/SKILL.md",
-      "skillFolderHash": "5742ae6e7619e64ea45bbf9b3a134f9d6fc224b3",
-      "installedAt": "2026-10-19T12:05:40.623Z",
-      "updatedAt": "2026-11-27T23:40:18.242Z",
-      "commit": "d33a9d8b261293b6051ec74f135f6b726d58b1be"
-    },
-    "yomiyasu": {
-      "source": "nanaism/yomiyasu",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/nanaism/yomiyasu.git",
-      "skillPath": "skills/yomiyasu/SKILL.md",
-      "skillFolderHash": "1ad18b0ff92f298e17e54d4890f69a6c04b0f347",
-      "installedAt": "2026-11-09T06:48:37.312Z",
-      "updatedAt": "2026-11-27T23:40:18.408Z",
-      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"
-    },
-    "stack-diagram": {
-      "source": "caru-ini/stack-diagram",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/caru-ini/stack-diagram.git",
-      "skillPath": "skills/stack-diagram/SKILL.md",
-      "skillFolderHash": "dea10d51f54a12e4484b684f5746cd936c39d2a7",
-      "installedAt": "2026-11-10T07:53:45.474Z",
-      "updatedAt": "2026-11-27T23:40:18.481Z",
-      "commit": "1b375941783ff0b1503b91afa079cdf59a966523"
-    },
-    "critical-thinking": {
-      "source": "coji/natural-japanese",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/coji/natural-japanese.git",
-      "skillPath": "skills/critical-thinking/SKILL.md",
-      "skillFolderHash": "ef6b9e911c818d6858adfd86015c952d2a902807",
-      "installedAt": "2026-11-13T14:16:18.627Z",
-      "updatedAt": "2026-11-13T14:16:18.627Z"
-    },
-    "natural-japanese": {
-      "source": "coji/natural-japanese",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/coji/natural-japanese.git",
-      "skillPath": "skills/natural-japanese/SKILL.md",
-      "skillFolderHash": "241c4686386f82ceeb049ab72aec93f5106446fb",
-      "installedAt": "2026-11-13T14:16:18.629Z",
-      "updatedAt": "2026-11-13T14:16:18.629Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
@@ -111,12 +11,125 @@
     "fx",
     "gemini-cli",
     "github-copilot",
+    "goose",
     "kilo",
     "kimi-code-cli",
     "opencode",
     "pi",
     "warp",
     "zed",
-    "claude-code"
-  ]
+    "zencoder",
+    "claude-code",
+    "antigravity-cli"
+  ],
+  "skills": {
+    "browser-use": {
+      "commit": "456ff150afb8fd09fc32db1a0d4d64bd85c505cd",
+      "installedAt": "2026-05-07T04:42:53.260Z",
+      "skillFolderHash": "b770dd69eada81958fe5d6671739908533de02ed",
+      "skillPath": "skills/browser-use/SKILL.md",
+      "source": "browser-use/browser-use",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/browser-use/browser-use.git",
+      "updatedAt": "2026-11-27T23:40:18.034Z"
+    },
+    "create-readme": {
+      "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
+      "installedAt": "2026-12-16T10:45:30.685Z",
+      "skillFolderHash": "f65537a3461b663121fe195697979c17a8004ea5",
+      "skillPath": "skills/create-readme/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/github/awesome-copilot.git",
+      "updatedAt": "2026-12-16T10:45:30.685Z"
+    },
+    "critical-thinking": {
+      "installedAt": "2026-11-13T14:16:18.627Z",
+      "skillFolderHash": "ef6b9e911c818d6858adfd86015c952d2a902807",
+      "skillPath": "skills/critical-thinking/SKILL.md",
+      "source": "coji/natural-japanese",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coji/natural-japanese.git",
+      "updatedAt": "2026-11-13T14:16:18.627Z"
+    },
+    "design-taste-frontend": {
+      "installedAt": "2026-10-12T12:50:25.325Z",
+      "skillFolderHash": "90f92ba7a3ce514cf85a2809583712dbd14106ea",
+      "skillPath": "skills/taste-skill/SKILL.md",
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/Leonxlnx/taste-skill.git",
+      "updatedAt": "2026-11-09T06:47:19.855Z"
+    },
+    "find-skills": {
+      "installedAt": "2026-05-07T04:42:59.385Z",
+      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "updatedAt": "2026-11-09T06:47:11.796Z"
+    },
+    "grilling": {
+      "installedAt": "2026-08-31T16:04:52.733Z",
+      "pluginName": "mattpocock-skills",
+      "skillFolderHash": "f551b6e0d219fdda0b6abf277f8f915b3127d1e9",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-11-09T06:47:11.851Z"
+    },
+    "humanizer": {
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "installedAt": "2026-10-12T12:52:38.922Z",
+      "pluginName": "humanizer",
+      "skillFolderHash": "a32f24407364c74c812b43c15926d638bee1e072",
+      "skillPath": "SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/blader/humanizer.git",
+      "updatedAt": "2026-11-27T23:40:18.114Z"
+    },
+    "imozuru": {
+      "commit": "d33a9d8b261293b6051ec74f135f6b726d58b1be",
+      "installedAt": "2026-10-19T12:05:40.623Z",
+      "skillFolderHash": "5742ae6e7619e64ea45bbf9b3a134f9d6fc224b3",
+      "skillPath": "skills/imozuru/SKILL.md",
+      "source": "MaryCache/imozuru",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/MaryCache/imozuru.git",
+      "updatedAt": "2026-11-27T23:40:18.242Z"
+    },
+    "natural-japanese": {
+      "installedAt": "2026-11-13T14:16:18.629Z",
+      "skillFolderHash": "241c4686386f82ceeb049ab72aec93f5106446fb",
+      "skillPath": "skills/natural-japanese/SKILL.md",
+      "source": "coji/natural-japanese",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/coji/natural-japanese.git",
+      "updatedAt": "2026-11-13T14:16:18.629Z"
+    },
+    "stack-diagram": {
+      "commit": "1b375941783ff0b1503b91afa079cdf59a966523",
+      "installedAt": "2026-11-10T07:53:45.474Z",
+      "skillFolderHash": "dea10d51f54a12e4484b684f5746cd936c39d2a7",
+      "skillPath": "skills/stack-diagram/SKILL.md",
+      "source": "caru-ini/stack-diagram",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/caru-ini/stack-diagram.git",
+      "updatedAt": "2026-11-27T23:40:18.481Z"
+    },
+    "yomiyasu": {
+      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
+      "installedAt": "2026-11-09T06:48:37.312Z",
+      "skillFolderHash": "1ad18b0ff92f298e17e54d4890f69a6c04b0f347",
+      "skillPath": "skills/yomiyasu/SKILL.md",
+      "source": "nanaism/yomiyasu",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/nanaism/yomiyasu.git",
+      "updatedAt": "2026-11-27T23:40:18.408Z"
+    }
+  },
+  "version": 3
 }

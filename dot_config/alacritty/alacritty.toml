@@ -1,4 +1,5 @@
 [general]
-import = [
-    "~/.config/alacritty/themes/noctalia.toml"
-]
+import = ["~/.config/alacritty/themes/noctalia.toml"]
+
+[font]
+normal = { family = "source han code jp" }

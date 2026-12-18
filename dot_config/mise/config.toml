@@ -25,11 +25,7 @@ hunk = "latest"
 neovim = "latest"
 node = "latest"
 npm = "latest"
-"npm:@biomejs/biome" = "latest"
-"npm:@github/copilot" = "latest"
-"npm:@google/gemini-cli" = "latest"
 "npm:dotenv-cli" = "latest"
-"npm:openclaw" = "latest"
 "npm:tsx" = "latest"
 pnpm = "latest"
 postgres = "latest"
@@ -40,6 +36,8 @@ usage = "latest"
 uv = "latest"
 "npm:@agentclientprotocol/claude-agent-acp" = "latest"
 "npm:@agentclientprotocol/codex-acp" = "latest"
+opencode = { version = "latest", allow_builds = ["@opencode/cli"] }
+biome = "latest"
 
 [settings]
 experimental = true
